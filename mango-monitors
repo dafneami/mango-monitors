@@ -11,7 +11,7 @@ How it works:
   * Discovery reads `wlr-randr` for the live state of every output (modes,
     position, scale, transform, adaptive sync) and falls back to `wayland-info`
     if wlr-randr isn't installed. Output names come from `mmsg get all-monitors`.
-  * Saving writes a managed block of `monitorrule=` lines into
+  * Saving writes a managed block of `monitor_rule=` lines into
     ~/.config/mango/config.conf, between a pair of marker comments, and backs
     the file up the first time it touches it.
   * Apply runs `mmsg dispatch reload_config`, which makes mango re-read the
@@ -122,7 +122,7 @@ class Monitor:
         ]
         if self.is_custom_mode():
             parts.append("custom:1")
-        return "monitorrule=" + ",".join(parts)
+        return "monitor_rule=" + ",".join(parts)
 
 
 # ----------------------------------------------------------------------------
@@ -292,9 +292,9 @@ def parse_saved_rules():
     rules = []
     for line in open(CONFIG):
         line = line.strip()
-        if line.startswith("monitorrule="):
+        if line.startswith("monitor_rule="):
             kv = {}
-            for tok in line[len("monitorrule="):].split(","):
+            for tok in line[len("monitor_rule="):].split(","):
                 if ":" in tok:
                     k, v = tok.split(":", 1)
                     kv[k.strip()] = v.strip()
@@ -618,7 +618,7 @@ class Window(Adw.ApplicationWindow):
         header.pack_start(rescan)
 
         save_btn = Gtk.Button(label="Save")
-        save_btn.set_tooltip_text("Write monitorrule lines to config.conf "
+        save_btn.set_tooltip_text("Write monitor_rule lines to config.conf "
                                   "(persist, no live change)")
         save_btn.connect("clicked", self.on_save)
         header.pack_end(save_btn)
